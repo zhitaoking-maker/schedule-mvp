@@ -1,0 +1,8 @@
+backend/.venv/
+.netlify/
+node_modules/
+__pycache__/
+*.pyc
+samples/pdf-content.txt
+samples/*.xlsx
+backend/server*.log
