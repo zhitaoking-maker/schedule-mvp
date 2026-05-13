@@ -1,3 +1,13 @@
+---
+title: 学生会排班空闲热力表
+emoji: 📅
+colorFrom: green
+colorTo: blue
+sdk: docker
+app_port: 7860
+pinned: false
+---
+
 # 学生会排班空闲热力表
 
 一个用于学生会快速排班的极简 MVP：上传多份固定格式课表 PDF，提取每个人周一至周五第 1-12 节的空闲时间，生成可视化热力表，并支持导出 Excel。
@@ -16,7 +26,7 @@
 - 前端：原生 HTML、CSS、JavaScript。
 - 后端：Python、FastAPI、pdfplumber、openpyxl。
 - 本地兜底服务：Python `http.server`。
-- 部署：Netlify 静态站点。
+- 部署：Hugging Face Spaces Docker 模式。
 
 ## 项目结构
 
@@ -61,11 +71,38 @@ python simple_server.py
 http://127.0.0.1:8000
 ```
 
-## Netlify 部署说明
+## Hugging Face Spaces 部署
 
-当前 Netlify 部署的是 `frontend/` 静态页面。
+推荐使用 Hugging Face Spaces 的 Docker 模式部署完整功能。
 
-重要限制：PDF 解析和 Excel 导出依赖 Python 后端，Netlify 原生 Functions 默认是 Node 运行时，因此线上静态页面不会自动拥有完整解析能力。完整功能请使用本地 Python 后端，或在后续版本中把解析服务迁移到独立 Python API 服务。
+关键配置：
+
+```yaml
+sdk: docker
+app_port: 7860
+```
+
+根目录已有 `Dockerfile`，启动命令为：
+
+```text
+python -m uvicorn backend.main:app --host 0.0.0.0 --port 7860
+```
+
+不要把整个本地文件夹手动拖进部署平台。`backend/.venv/`、`__pycache__/`、日志和样本中间文件都是本地运行产物，不应该进入部署包。
+
+推荐方式：
+
+```powershell
+git add .
+git commit -m "prepare deploy"
+git push
+```
+
+项目根目录的 `.dockerignore` 会排除虚拟环境、缓存、日志和样本文件，避免部署包变得很大。
+
+## Netlify 说明
+
+Netlify 只适合部署本项目的静态前端。PDF 解析和 Excel 导出依赖 Python 后端，Netlify 原生 Functions 默认是 Node 运行时，因此不推荐用 Netlify 部署完整功能。
 
 ## 解析规则
 
